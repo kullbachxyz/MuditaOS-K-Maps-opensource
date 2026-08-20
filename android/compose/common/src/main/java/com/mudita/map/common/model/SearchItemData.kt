@@ -70,6 +70,9 @@ sealed class SearchItemData {
         override val desc: String?,
         override val address: String? = null,
         val isPoiFilter: Boolean = false,
+        // Schluessel auf das SearchResult im ViewModel: eine Kategorie hat keine
+        // Koordinaten, ueber die man sie wiederfinden koennte.
+        override val id: Int = 0,
     ) : SearchItemData() {
         @IgnoredOnParcel
         override val itemType: SearchItemType = SearchItemType.CATEGORY

@@ -55,6 +55,10 @@ class SearchViewModel @Inject constructor(
 
     private var currentItems = emptyList<SearchItemData>()
 
+    // Kategorietreffer haben keine Koordinaten, ueber die man sie wiederfinden
+    // koennte — deshalb der Umweg ueber die Id.
+    private val poiTypeResults = mutableMapOf<Int, SearchResult>()
+
     private var searchUICore: SearchUICore? = null
 
     init {
@@ -193,7 +197,12 @@ class SearchViewModel @Inject constructor(
             .setSearchTypes(
                 ObjectType.CITY, ObjectType.VILLAGE, ObjectType.POSTCODE,
                 ObjectType.HOUSE, ObjectType.STREET_INTERSECTION, ObjectType.STREET,
-                ObjectType.LOCATION, ObjectType.POI
+                ObjectType.LOCATION, ObjectType.POI,
+                // POI_TYPE ist die Kategorie selbst ("Supermarkt"), kein Ort. Ohne
+                // sie filtert SearchBaseAPI.isSearchAvailable die SearchAmenityTypesAPI
+                // weg, und in der Folge laeuft auch SearchAmenityByTypeAPI nie —
+                // uebrig bleibt der reine Namensabgleich.
+                ObjectType.POI_TYPE,
             )
             .setRadiusLevel(_searchState.value.radius)
             .setEmptyQueryAllowed(false)
@@ -310,8 +319,22 @@ class SearchViewModel @Inject constructor(
         location: LatLon,
         resultCollection: SearchResultCollection
     ) {
+        poiTypeResults.clear()
         _searchState.value = _searchState.value.copy(
             currentItems = resultCollection.currentSearchResults.map {
+                if (it.objectType == ObjectType.POI_TYPE) {
+                    // Kein Ort, sondern ein Filter: keine Entfernung, keine
+                    // Koordinaten. OsmAnd sortiert diese Treffer von sich aus nach
+                    // oben (ObjectType.isTopVisible).
+                    val id = generateItemId(it.localeName, null, 0.0, 0.0, SearchItemType.CATEGORY, null)
+                    poiTypeResults[id] = it
+                    return@map SearchItemData.Category(
+                        id = id,
+                        iconRes = getIcon(it),
+                        title = it.localeName,
+                        desc = null,
+                    )
+                }
                 val distance = calculateDistance(
                     it.location?.latitude ?: 0.0,
                     it.location?.longitude ?: 0.0,
@@ -364,6 +387,38 @@ class SearchViewModel @Inject constructor(
                 )
             }
         )
+    }
+
+    /**
+     * Eine Kategorie antippen heisst: sie in der Suchphrase auswaehlen, nicht zu ihr
+     * navigieren.
+     *
+     * `selectSearchResult` haengt das Wort an die Phrase, `getText(true)` gibt sie als
+     * Text zurueck ("Supermarkt " mit Trennzeichen). Der landet im Suchfeld, und weil
+     * `SearchUICore.search` die Phrase daraus neu erzeugt (`generateNewPhrase`), bleibt
+     * die Auswahl erhalten — jetzt laeuft SearchAmenityByTypeAPI und zaehlt die Orte
+     * dieses Typs auf. Loescht der Nutzer den Text wieder, faellt die Auswahl auf
+     * demselben Weg weg.
+     */
+    fun onCategorySelected(item: SearchItemData) {
+        val core = searchUICore ?: return
+        val result = poiTypeResults[item.id] ?: return
+
+        currentResultMatcher?.cancelled = true
+        currentResultMatcher = null
+        core.selectSearchResult(result)
+
+        _searchState.update {
+            it.copy(
+                searchText = core.phrase.getText(true),
+                currentItems = emptyList(),
+                searchInProgress = true,
+                radius = 1,
+                showSearchMore = false,
+                nextSearchRadius = null,
+                showEmptyResults = false,
+            )
+        }
     }
 
     private fun addHistoryItem(item: SearchItemData) {

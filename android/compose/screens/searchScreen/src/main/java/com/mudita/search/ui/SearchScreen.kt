@@ -95,7 +95,10 @@ fun SearchScreen(
                     val isLast = index == searchState.currentItems.lastIndex
                     SearchRowItem(item, viewModel::formatDistance, isLast) {
                         when (it.itemType) {
-                            SearchItemType.CATEGORY -> onSearchCategoryClicked.invoke(it)
+                            // Kategorie: in der Phrase auswaehlen und im selben
+                            // Bildschirm bleiben. onSearchCategoryClicked wuerde einen
+                            // zweiten Suchbildschirm aufmachen.
+                            SearchItemType.CATEGORY -> viewModel.onCategorySelected(it)
                             SearchItemType.SUB_CATEGORY -> onSearchSubCategoryClicked.invoke(it)
                             SearchItemType.CITY -> onSearchCityClicked.invoke(it)
                             else -> {
