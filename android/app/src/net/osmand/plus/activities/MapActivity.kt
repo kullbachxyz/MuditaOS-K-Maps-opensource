@@ -294,8 +294,11 @@ class MapActivity : OsmandActionBarActivity(), DownloadEvents, IRouteInformation
 
         if (BuildConfig.DEBUG) Timber.plant(Timber.DebugTree())
         app.searchUICore?.apply {
+            // initSearchUICore() ruft core.init() selbst und registriert danach die
+            // sieben eigenen APIs (Favoriten, Verlauf, Online ...). Der zusaetzliche
+            // core.init() hier hat sie ueberschrieben, seit init() die Liste leert —
+            // und davor haette er sie verdoppelt.
             initSearchUICore()
-            core?.init()
             core?.updateSettings(core?.searchSettings?.setRadiusLevel(1))
         }
         app.initVoiceCommandPlayer(

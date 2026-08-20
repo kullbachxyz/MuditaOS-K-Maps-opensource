@@ -389,6 +389,12 @@ public class SearchUICore {
 	}
 
 	public void init() {
+		// Die Liste wurde nur befuellt, nie geleert, und init() wird mehrfach
+		// gerufen: einmal aus AppInitializer ueber QuickSearchHelper.initSearchUICore(),
+		// einmal je MapActivity.onCreate(). Nach dem ersten Start standen so rund 35
+		// statt 14 API-Instanzen darin, jede weitere Activity-Erzeugung legte 21 drauf,
+		// und jede Suche lief ueber alle.
+		apis.clear();
 		SearchAmenityByNameAPI amenitiesApi = new SearchCoreFactory.SearchAmenityByNameAPI();
 		apis.add(amenitiesApi);
 		apis.add(new SearchCoreFactory.SearchLocationAndUrlAPI(amenitiesApi));
