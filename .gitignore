@@ -6,3 +6,5 @@
 
 /raw-voices
 /scripts/*.csv
+# Vendored Toolchain (scripts/bootstrap.sh)
+vendor/

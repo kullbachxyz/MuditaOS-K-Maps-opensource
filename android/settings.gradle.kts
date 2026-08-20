@@ -1,38 +1,20 @@
+// Muditas privates Nexus ist hier raus: es lieferte nur das Sentry-Plugin und
+// drei Artefakte (kompakt-ui, sentry-sdk, about-libraries). Ohne Zugangsdaten
+// wurde die URL zum String "null" und der Build brach schon beim Auflösen ab.
+// Was davon wirklich gebraucht wird — das Designsystem — kommt jetzt über
+// :kompakt-ui aus com.mudita:MMD von Maven Central.
 pluginManagement {
-    val properties = java.util.Properties()
-    file("local.properties").takeIf { it.isFile }?.inputStream()?.use {
-        properties.load(java.io.InputStreamReader(it, Charsets.UTF_8))
-    }
-
-    extra["muditaUsername"] = properties.getProperty("mudita_repo_username")
-        ?: System.getenv("ARTIFACTORY_USERNAME")
-    extra["muditaPassword"] = properties.getProperty("mudita_repo_password")
-        ?: System.getenv("ARTIFACTORY_PASSWORD")
-    extra["muditaRepoUrl"] = properties.getProperty("mudita_nexus_repo_url")
-        ?: System.getenv("MUDITA_PRIVATE_REPOSITORY_URL")
-
     repositories {
         mavenCentral()
         google()
         gradlePluginPortal()
-        maven {
-            url = uri(extra["muditaRepoUrl"].toString())
-            credentials {
-                username = extra["muditaUsername"].toString()
-                password = extra["muditaPassword"].toString()
-            }
-        }
     }
-}
-
-plugins {
-    val sentryPlugin = "0.0.43"
-    id("com.mudita.sentry.plugins.release") version sentryPlugin apply false
 }
 
 include(":app")
 include(":MapJava")
 include(":MapApi")
+include(":kompakt-ui")
 
 include(":pagination")
 project(":pagination").projectDir = File(rootProject.projectDir, "compose/pagination")

@@ -15,7 +15,11 @@ apply plugin: "org.jetbrains.kotlin.plugin.compose"
 apply plugin: "com.mikepenz.aboutlibraries.plugin"
 
 apply from: rootProject.file("test-common.gradle")
-apply from: "$rootDir/gradle/sentry-config.gradle"
+// gradle/sentry-config.gradle ist raus: es wendet das Plugin
+// com.mudita.sentry.plugins.release an und zieht com.mudita:sentry-sdk — beides
+// nur aus Muditas Nexus zu bekommen. Es setzte nebenbei buildConfig true und das
+// Feld PROGUARD_UUID; ersteres steht jetzt unten in buildFeatures, letzteres
+// braucht niemand mehr (der einzige Nutzer war SentryInitializer).
 
 android {
 	namespace "com.mudita.maps"
@@ -36,8 +40,6 @@ android {
 		}
 	}
 
-	def sentryDsn = System.getenv("SENTRY_DSN") ?: getLocalProperty("sentry_dsn", "")
-
 	defaultConfig {
 		compileSdk compile_sdk
 		minSdkVersion min_sdk
@@ -45,9 +47,14 @@ android {
 		versionCode = (System.getenv("VERSION_CODE")?.toInteger()) ?: 1
 		versionName = "1.2.0"
 		dimension "version"
-		applicationId "com.mudita.maps"
-		resValue "string", "app_name", "Maps"
-		buildConfigField "String", "SENTRY_DSN", "\"${sentryDsn}\""
+		// Eigene applicationId, damit dieser Build **neben** der vorinstallierten
+		// Maps-App steht statt sie zu ersetzen: beide sind gleichzeitig
+		// installierbar, und ein kaputter Testbau kostet nicht die Navigation auf
+		// dem Gerät. Der *namespace* bleibt com.mudita.maps — dort liegen R und
+		// BuildConfig, und darauf zeigen die Importe im ganzen Baum.
+		// Für einen PR an Mudita gehört diese Zeile zurück auf "com.mudita.maps".
+		applicationId "de.karten.kompakt"
+		resValue "string", "app_name", "Karten"
 		ndk {
 			abiFilters 'arm64-v8a', 'armeabi-v7a'
 		}
@@ -63,6 +70,7 @@ android {
 	buildFeatures {
 		compose true
 		aidl true
+		buildConfig true
 	}
 
 	kotlinOptions {
@@ -238,7 +246,9 @@ dependencies {
 			.listFiles()
 	        .each  { moduleFile -> implementation project(":${moduleFile.name}")}
 
-    implementation(libs.about.libraries)
+    // com.mudita.kompakt:about-libraries (Nexus) ist raus — im gesamten Repo gibt
+    // es keine Referenz darauf. Das Gradle-Plugin von mikepenz bleibt, es kommt
+    // vom Gradle Plugin Portal und erzeugt nur die Lizenzliste.
 
 	implementation(libs.splashcreen)
     implementation(libs.hiltAndroid)

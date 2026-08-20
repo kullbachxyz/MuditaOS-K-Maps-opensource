@@ -46,7 +46,9 @@ dependencies {
     api(project(mapOf("path" to ":MapApi")))
     api(project(":frontitude"))
 
-    api(libs.kompaktUI)
+    // War com.mudita:kompakt-ui aus Muditas Nexus. :kompakt-ui bildet dieselbe
+    // API auf com.mudita:MMD von Maven Central ab.
+    api(project(":kompakt-ui"))
     api(libs.material3)
     api(libs.composeFoundation)
     api(libs.composeNavigation)

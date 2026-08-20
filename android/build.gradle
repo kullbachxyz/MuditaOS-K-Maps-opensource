@@ -57,18 +57,24 @@ allprojects {
             url 'https://developer.huawei.com/repo/'
         }
 
-        def muditaRepoUsername = getLocalProperty("mudita_repo_username") ?: System.getenv("ARTIFACTORY_USERNAME")
-        def muditaRepoPassword = getLocalProperty("mudita_repo_password") ?: System.getenv("ARTIFACTORY_PASSWORD")
-        def muditaNexusRepoUrl = getLocalProperty("mudita_nexus_repo_url") ?: System.getenv("MUDITA_PRIVATE_REPOSITORY_URL")
-
-        maven {
-            url = uri(muditaNexusRepoUrl)
-            credentials {
-                username = muditaRepoUsername?.toString()
-                password = muditaRepoPassword?.toString()
+        // Muditas privates Nexus ist raus — siehe Kommentar in settings.gradle.kts.
+        // com.mudita:MMD, das Designsystem hinter :kompakt-ui, liegt auf Maven Central.
+    }
+    // MMD (das Designsystem hinter :kompakt-ui) zieht androidx.activity 1.10.1 mit,
+    // und dessen AAR-Metadaten verlangen compileSdk 35. Dieses Projekt steht auf
+    // compileSdk 34, und mehr verträgt das Android-Gradle-Plugin 8.1.1 auch nicht —
+    // 35 hieße AGP anheben, und damit Gradle, und damit die halbe Toolchain.
+    // 1.9.3 ist die letzte Fassung, die gegen 34 kompiliert, und passt zu Compose 1.7.
+    // Die Gruppe ist atomar, deshalb wird sie als Ganzes festgehalten.
+    configurations.configureEach {
+        resolutionStrategy.eachDependency { details ->
+            if (details.requested.group == "androidx.activity") {
+                details.useVersion "1.9.3"
+                details.because "AGP 8.1.1 / compileSdk 34 — activity 1.10.x verlangt 35"
             }
         }
     }
+
     afterEvaluate {
         if (licenseeSupportedPlugins.any { pluginManager.hasPlugin(it) }) {
             it.pluginManager.apply("app.cash.licensee")

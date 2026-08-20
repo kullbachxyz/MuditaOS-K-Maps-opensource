@@ -19,8 +19,9 @@ hiltNavigation = "1.2.0"
 junitJupiter = "5.9.2"
 json = "20180813"
 junidecode = "0.1.1"
-kompaktSdk = "1.0.0"
-kompaktUI = "31.0.38-maps"
+# Muditas Designsystem, oeffentlich auf Maven Central. Ersetzt das
+# Nexus-Artefakt com.mudita:kompakt-ui, siehe Modul :kompakt-ui.
+mmd = "1.0.2"
 kotlin = "2.0.10"
 kxml = "2.1.8"
 licensee = "1.12.0"
@@ -67,8 +68,7 @@ junidecode = { module = "com.moparisthebest:junidecode", version.ref = "junideco
 junitJupiterApi = { module = "org.junit.jupiter:junit-jupiter-api", version.ref = "junitJupiter" }
 junitJupiterEngine = { module = "org.junit.jupiter:junit-jupiter-engine", version.ref = "junitJupiter" }
 junitJupiterGradlePlugin = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junitJupiter" }
-kompaktSdk = { module = "com.mudita:kompakt-sdk-android", version.ref = "kompaktSdk" }
-kompaktUI = { module = "com.mudita:kompakt-ui", version.ref = "kompaktUI" }
+mmd = { module = "com.mudita:MMD", version.ref = "mmd" }
 kotlinGradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
 kxml = { module = "net.sf.kxml:kxml2", version.ref = "kxml" }
 licenseeGradlePlugin = { module = "app.cash.licensee:licensee-gradle-plugin", version.ref = "licensee" }
