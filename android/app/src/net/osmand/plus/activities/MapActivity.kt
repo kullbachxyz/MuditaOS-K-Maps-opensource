@@ -1,7 +1,9 @@
 package net.osmand.plus.activities
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -18,6 +20,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ActivityCompat
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -121,6 +124,7 @@ import net.osmand.plus.settings.datastorage.item.StorageItem
 import net.osmand.plus.settings.datastorage.item.getStorageType
 import net.osmand.plus.utils.AndroidUtils
 import net.osmand.plus.utils.FileUtils
+import net.osmand.plus.utils.openAppSettings
 import net.osmand.plus.utils.openLocationSettings
 import net.osmand.plus.views.MapLayers
 import net.osmand.plus.views.MapViewWithLayers
@@ -423,7 +427,13 @@ class MapActivity : OsmandActionBarActivity(), DownloadEvents, IRouteInformation
                                         removeAllMarkers()
                                     }
                                 } else {
-                                    mapViewModel.showLocationSharingDialog()
+                                    // Direkt die Systemabfrage. Der Zwischendialog
+                                    // („Teilen des Standorts") kostete einen Tipp und
+                                    // sagte nichts, was der Systemdialog nicht selbst
+                                    // sagt. Ist die Berechtigung dauerhaft abgelehnt,
+                                    // zeigt das System nichts mehr und meldet sofort
+                                    // zurück — dann greift onRequestPermissionsResult.
+                                    requestLocationAccess()
                                     removeAllMarkers()
                                 }
                             },
@@ -496,12 +506,12 @@ class MapActivity : OsmandActionBarActivity(), DownloadEvents, IRouteInformation
                             applySearchItemToMap = ::applySearchItemToMap,
                             onMissingMapsClick = { navController.navigateToRequiredMaps(it, gson) },
                             onIntroContinueClick = {
-                                val shouldShowLocationSharingDialog = !OsmAndLocationProvider.isLocationPermissionAvailable(this@MapActivity)
-                                mapViewModel.closeWelcomeScreen(shouldShowLocationSharingDialog)
+                                mapViewModel.closeWelcomeScreen(false)
+                                requestLocationAccess()
                             },
                             onOpenLocationSettingsClick = {
                                 mapViewModel.closeLocationSharingDialog()
-                                openLocationSettings()
+                                requestLocationAccess()
                             },
                             hasLocationPermission = { OsmAndLocationProvider.hasLocationAccess(this@MapActivity) },
                         )
@@ -1174,6 +1184,50 @@ class MapActivity : OsmandActionBarActivity(), DownloadEvents, IRouteInformation
                 settings?.resetSearchTypes()?.isEmptyQueryAllowed = false
                 searchUICore.updateSettings(settings)
             }
+        }
+    }
+
+    /**
+     * Standortzugriff beschaffen — Berechtigung und globaler Schalter sind zwei Dinge.
+     *
+     * Vorher sprang der Knopf im Standort-Dialog direkt in die Systemeinstellungen
+     * (`ACTION_LOCATION_SOURCE_SETTINGS`). Für die vorinstallierte Maps-App reicht das:
+     * sie ist eine System-Priv-App und hat ihre Berechtigung schon, ihr fehlt höchstens
+     * der globale Schalter. Eine normal installierte App braucht dagegen die
+     * Laufzeitberechtigung, und MuditaOS' Standortseite listet nur seine eigenen Apps —
+     * von dort führt kein Weg zurück. `requestFineLocationPermissionIfNeeded` lag im
+     * Quelltext bereit ([OsmAndLocationProvider]), wurde aber von keiner Stelle gerufen.
+     */
+    private fun requestLocationAccess() {
+        when {
+            !OsmAndLocationProvider.isLocationPermissionAvailable(this) ->
+                OsmAndLocationProvider.requestFineLocationPermissionIfNeeded(this)
+            // Berechtigung liegt vor, es fehlt der globale Schalter.
+            !OsmAndLocationProvider.hasLocationAccess(this) -> openLocationSettings()
+            else -> Unit
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != OsmAndLocationProvider.REQUEST_LOCATION_PERMISSION) return
+
+        val granted = grantResults.any { it == PackageManager.PERMISSION_GRANTED }
+        when {
+            // Erteilt, aber der Standort ist im System aus — jetzt ist die
+            // Einstellungsseite der richtige Ort.
+            granted && !OsmAndLocationProvider.hasLocationAccess(this) -> openLocationSettings()
+            granted -> app.locationProvider?.resumeAllUpdates()
+            // Dauerhaft abgelehnt: `requestPermissions` zeigt keinen Dialog mehr,
+            // zurück geht es nur über die Detailseite der App.
+            !ActivityCompat.shouldShowRequestPermissionRationale(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+            ) -> openAppSettings()
         }
     }
 
