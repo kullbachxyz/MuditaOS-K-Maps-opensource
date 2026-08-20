@@ -54,6 +54,40 @@ Zwei Entscheidungen, die dabei zählen:
   ein Nachbau vom Original weg. `KompaktButtonAttributes` trägt nur noch, was MMD nicht
   führt: Mindesthöhe, Schriftgröße, Symbolgröße.
 
+**Die Schriftskala ist nachgemessen, nicht geraten.** MMDs `eInkTypography` ist kleiner
+als die von kompakt-ui, und zwar ungleichmäßig. Ermittelt über denselben Text in beiden
+Fassungen, Breite in Pixeln aus je einem Bildschirmfoto (480×800, 213 dpi):
+
+| Text | Stil | Original | Fork roh | Faktor |
+|---|---|---|---|---|
+| „Einstellungen" | `titleMedium` | 199 px | 156 px | 1,28 |
+| „Menü" | `titleMedium` | 83 px | 65 px | 1,28 |
+| „Bildschirm ist immer an" | `labelMedium` | 287 px | 197 px | 1,46 |
+| „Speicher" | `labelMedium` | 108 px | 73 px | 1,48 |
+| „Maßeinheiten" | `labelMedium` | 175 px | 120 px | 1,46 |
+
+In `Theme.kt` stehen deshalb zwei Faktoren: 1,46 allgemein, 1,21 für `titleMedium`
+(1,28 ergab 210 statt 199 px — der Zusammenhang ist nicht linear, also wurde
+nachjustiert statt gerechnet). Für alle übrigen Stile gibt es **keine Messung**, sie
+laufen auf dem allgemeinen Faktor mit. Wer einen davon schief findet, misst nach
+demselben Muster nach und trägt ihn ein.
+
+Die Kopfzeile brauchte drei Anläufe, jeder mit einer eigenen Ursache:
+
+* Die Höhe gehört an MMDs Parameter `expandedHeight`, nicht an den Modifier. Mit
+  `Modifier.height()` saß der Titel **27 px zu hoch** — MMD zentriert selbst und kann
+  das nur, wenn es die Höhe kennt. (Der Name stammt aus Material3 1.3, dessen
+  `TopAppBar`-Signatur MMD spiegelt.)
+* MMDs Trennlinie ist 1 dp, die des Originals 4 px = 3 dp — die Hauskonvention
+  `dividerThicknessMedium`. Also `showDivider = false` und selbst gezogen. Dass die
+  Parameternamen benutzbar sind, zeigt `../logbuch`, das genauso aufruft.
+* Weil die Linie jetzt *unter* dem Balken steht statt in ihm, zählt sie zur
+  Gesamthöhe — deshalb `expandedHeight = barHeight - 3.dp`.
+
+Endstand gegen das Original: Titel y 80..108 gegen 81..112, x-Beginn 83 gegen 83,
+Kopflinie y 135..138 gegen 135..138. Es bleiben 195 gegen 199 px Titelbreite (2 %) und
+ein um 2 px schmalerer Zurück-Pfeil.
+
 Ungeprüft und deshalb hier notiert: die drei Grauwerte (`colorGray_5/_7/_11`) führt MMD
 nicht. Sie sind aus den Fundstellen erschlossen — `_5` und `_7` tragen Nebentext, `_11`
 steht für „abgeschaltet" — und als 16er-Rampe gesetzt. Auf dem 1-Bit-Panel werden sie

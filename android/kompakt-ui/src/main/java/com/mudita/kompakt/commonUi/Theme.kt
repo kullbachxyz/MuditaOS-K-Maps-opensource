@@ -3,7 +3,9 @@ package com.mudita.kompakt.commonUi
 import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.isSpecified
 import com.mudita.mmd.ThemeMMD
 import com.mudita.mmd.black
 import com.mudita.mmd.eInkColorScheme
@@ -30,29 +32,53 @@ val colorGray_11: Color = Color(0xFFBBBBBB)
  * Zwei Schriftschnitte derselben Skala.
  *
  * MMD liefert eine Typography ([eInkTypography]); kompakt-ui teilt sie in einen
- * normalen und einen fetten Satz. 500 ist der Fließtext, 900 die Auszeichnung —
- * die Zahlen sind die Schriftstärken, und genau die werden hier gesetzt.
+ * normalen und einen fetten Satz. 500 ist der Fliesstext, 900 die Auszeichnung —
+ * die Zahlen sind die Schriftstaerken.
+ *
+ * MMDs Skala ist kleiner als die von kompakt-ui, und zwar ungleichmaessig. Die
+ * Faktoren unten sind an der vorinstallierten Maps-App abgemessen: derselbe Text in
+ * beiden Fassungen, Breite in Pixeln aus je einem Bildschirmfoto (480x800, 213 dpi).
+ *
+ *   "Einstellungen"            titleMedium   199 : 156 px  = 1,28
+ *   "Menue"                    titleMedium    83 :  65 px  = 1,28
+ *   "Bildschirm ist immer an"  labelMedium   287 : 197 px  = 1,46
+ *   "Speicher"                 labelMedium   108 :  73 px  = 1,48
+ *   "Massseinheiten"           labelMedium   175 : 120 px  = 1,46
+ *
+ * Fuer die uebrigen Stile gibt es keine Messung — sie stehen auf dem allgemeinen
+ * Faktor und sind damit ausdruecklich geraten. Wer einen davon auf dem Schirm sieht
+ * und schief findet, misst ihn nach demselben Muster nach und traegt ihn hier ein.
  */
-val KompaktTypography500: Typography = eInkTypography.withWeight(FontWeight.Medium)
-val KompaktTypography900: Typography = eInkTypography.withWeight(FontWeight.Black)
+private const val SKALA = 1.46f          // allgemein, aus labelMedium/labelSmall
+private const val SKALA_TITEL = 1.21f    // titleMedium, eigene Messung (1,28 ergab 210 statt 199 px)
 
-private fun Typography.withWeight(weight: FontWeight): Typography = Typography(
-    displayLarge = displayLarge.copy(fontWeight = weight),
-    displayMedium = displayMedium.copy(fontWeight = weight),
-    displaySmall = displaySmall.copy(fontWeight = weight),
-    headlineLarge = headlineLarge.copy(fontWeight = weight),
-    headlineMedium = headlineMedium.copy(fontWeight = weight),
-    headlineSmall = headlineSmall.copy(fontWeight = weight),
-    titleLarge = titleLarge.copy(fontWeight = weight),
-    titleMedium = titleMedium.copy(fontWeight = weight),
-    titleSmall = titleSmall.copy(fontWeight = weight),
-    bodyLarge = bodyLarge.copy(fontWeight = weight),
-    bodyMedium = bodyMedium.copy(fontWeight = weight),
-    bodySmall = bodySmall.copy(fontWeight = weight),
-    labelLarge = labelLarge.copy(fontWeight = weight),
-    labelMedium = labelMedium.copy(fontWeight = weight),
-    labelSmall = labelSmall.copy(fontWeight = weight),
-)
+val KompaktTypography500: Typography = eInkTypography.kompaktSkala(FontWeight.Medium)
+val KompaktTypography900: Typography = eInkTypography.kompaktSkala(FontWeight.Black)
+
+private fun Typography.kompaktSkala(weight: FontWeight): Typography {
+    fun TextStyle.k(faktor: Float = SKALA): TextStyle = copy(
+        fontWeight = weight,
+        fontSize = fontSize * faktor,
+        lineHeight = if (lineHeight.isSpecified) lineHeight * faktor else lineHeight,
+    )
+    return Typography(
+        displayLarge = displayLarge.k(),
+        displayMedium = displayMedium.k(),
+        displaySmall = displaySmall.k(),
+        headlineLarge = headlineLarge.k(),
+        headlineMedium = headlineMedium.k(),
+        headlineSmall = headlineSmall.k(),
+        titleLarge = titleLarge.k(),
+        titleMedium = titleMedium.k(SKALA_TITEL),
+        titleSmall = titleSmall.k(),
+        bodyLarge = bodyLarge.k(),
+        bodyMedium = bodyMedium.k(),
+        bodySmall = bodySmall.k(),
+        labelLarge = labelLarge.k(),
+        labelMedium = labelMedium.k(),
+        labelSmall = labelSmall.k(),
+    )
+}
 
 /**
  * Das Thema — Aufruf als `KompaktTheme { … }`, Zugriff auf die Maße als
