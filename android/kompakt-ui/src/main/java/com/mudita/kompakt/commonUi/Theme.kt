@@ -49,8 +49,12 @@ val colorGray_11: Color = Color(0xFFBBBBBB)
  * Faktor und sind damit ausdruecklich geraten. Wer einen davon auf dem Schirm sieht
  * und schief findet, misst ihn nach demselben Muster nach und traegt ihn hier ein.
  */
-private const val SKALA = 1.46f          // allgemein, aus labelMedium/labelSmall
-private const val SKALA_TITEL = 1.21f    // titleMedium, eigene Messung (1,28 ergab 210 statt 199 px)
+private const val SKALA = 1.46f          // Voreinstellung fuer alles Ungemessene
+private const val SKALA_TITEL = 1.21f    // titleMedium
+private const val SKALA_LABEL_M = 1.38f  // labelMedium
+private const val SKALA_BODY_M = 1.16f   // bodyMedium
+private const val SKALA_LABEL_L = 1.16f  // labelLarge, mit bodyMedium gleichgesetzt
+private const val SKALA_LABEL_S = 1.32f  // labelSmall
 
 val KompaktTypography500: Typography = eInkTypography.kompaktSkala(FontWeight.Medium)
 val KompaktTypography900: Typography = eInkTypography.kompaktSkala(FontWeight.Black)
@@ -72,11 +76,11 @@ private fun Typography.kompaktSkala(weight: FontWeight): Typography {
         titleMedium = titleMedium.k(SKALA_TITEL),
         titleSmall = titleSmall.k(),
         bodyLarge = bodyLarge.k(),
-        bodyMedium = bodyMedium.k(),
+        bodyMedium = bodyMedium.k(SKALA_BODY_M),
         bodySmall = bodySmall.k(),
-        labelLarge = labelLarge.k(),
-        labelMedium = labelMedium.k(),
-        labelSmall = labelSmall.k(),
+        labelLarge = labelLarge.k(SKALA_LABEL_L),
+        labelMedium = labelMedium.k(SKALA_LABEL_M),
+        labelSmall = labelSmall.k(SKALA_LABEL_S),
     )
 }
 

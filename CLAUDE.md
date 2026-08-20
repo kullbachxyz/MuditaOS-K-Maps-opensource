@@ -66,7 +66,19 @@ Fassungen, Breite in Pixeln aus je einem Bildschirmfoto (480×800, 213 dpi):
 | „Speicher" | `labelMedium` | 108 px | 73 px | 1,48 |
 | „Maßeinheiten" | `labelMedium` | 175 px | 120 px | 1,46 |
 
-In `Theme.kt` stehen deshalb zwei Faktoren: 1,46 allgemein, 1,21 für `titleMedium`
+Nachgetragen am 2026-08-20, nachdem auf „Karten verwalten" auffiel, dass der
+Kartenname zu groß war: der pauschale Faktor 1,46 stimmt **nur** für `labelMedium`
+und auch da nicht genau. Gemessen gegen dieselben Bildschirme des Originals:
+
+| Stil | Fundstelle | Original | Fork bei 1,46 | Faktor jetzt |
+|---|---|---|---|---|
+| `bodyMedium` | Kartenname „Regierungsbezirk Köln" | 278 px | 351 px | **1,16** ✔ danach exakt 278 px |
+| `labelMedium` | Reiter „Heruntergeladen" | 211 px | 225 px | **1,38** |
+| `labelMedium` | „Speicher" | 108 px | 114 px | 1,38 |
+| `labelSmall` | Untertitel der Kartenzeile | 338 px | 373 px | **1,32** — schwach belegt, die Nachmessung verglich versehentlich unterschiedlichen Text |
+| `labelLarge` | „Daten werden geladen…" | — | — | **1,16** — **nicht gemessen**, mit `bodyMedium` gleichgesetzt |
+
+In `Theme.kt` stehen deshalb mehrere Faktoren: 1,46 allgemein, 1,21 für `titleMedium`
 (1,28 ergab 210 statt 199 px — der Zusammenhang ist nicht linear, also wurde
 nachjustiert statt gerechnet). Für alle übrigen Stile gibt es **keine Messung**, sie
 laufen auf dem allgemeinen Faktor mit. Wer einen davon schief findet, misst nach
