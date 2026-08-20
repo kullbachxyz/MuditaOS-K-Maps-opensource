@@ -587,7 +587,19 @@ public class SearchCoreFactory {
 		private static final int BBOX_RADIUS = 500 * 1000;
 		private static final int BBOX_RADIUS_INSIDE = 5600 * 1000; // 5600 is the minimum to pass test [14: hisar]
 		private static final int BBOX_RADIUS_POI_IN_CITY = 25 * 1000;
-		private static final int FIRST_WORD_MIN_LENGTH = 3;
+		// War 3, und damit fand "dm" nichts: getSearchPriority() unten gibt -1
+		// zurueck, solange das Suchwort kuerzer ist und nicht abgeschlossen (also
+		// mit Leerzeichen oder Komma beendet) — die POI-Namenssuche lief bei
+		// zweibuchstabigen Eingaben gar nicht erst an. Am Geraet nachgewiesen:
+		// "dm" ergab null Protokollzeilen, "dm " fand die Drogerie in 319 m.
+		//
+		// Ein Leerzeichen im Aufrufer anzuhaengen waere der falsche Ausweg: ein
+		// abgeschlossenes Wort laesst NameStringMatcher auf ganze Woerter statt
+		// auf Wortanfaenge pruefen, "Koel " wuerde "Koeln" dann nicht mehr finden.
+		// Preis dieser Zeile: zweibuchstabige Eingaben durchsuchen den POI-Index,
+		// auf dem Kompakt rund 7 s ueber drei .obf-Dateien. Einbuchstabige bleiben
+		// draussen.
+		private static final int FIRST_WORD_MIN_LENGTH = 2;
 
 		public SearchAmenityByNameAPI() {
 			super(ObjectType.POI);
