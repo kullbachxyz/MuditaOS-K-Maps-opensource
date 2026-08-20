@@ -67,6 +67,33 @@ Weiter messen ohne Umbau: `adb logcat` zeigt OsmAnds eigene Zeitstempel beim
 Indizieren, und `adb shell top -H -p $(adb shell pidof de.karten.kompakt)` zeigt, ob
 überhaupt eine CPU arbeitet oder auf Ein-/Ausgabe gewartet wird.
 
+## Renderer — untersucht, entschieden, abgehakt
+
+OsmAnd hat drei Renderer, diese App benutzt den langsamsten. Das ist der Grund,
+warum sie sich gegen Organic Maps zäh anfühlt. Beide Alternativen sind geprüft und
+scheiden aus:
+
+* **Nativer OpenGL-Core** (`libOsmAndCoreWithJNI.so`, 32 MB, liegt im Repo) lädt
+  nicht: `dlopen failed: library "libQt5Core.so" not found`. `NativeCore` braucht
+  `c++_shared`, `Qt5Core`, `Qt5Network`, `Qt5Sql`, `OsmAndCoreWithJNI`; die drei
+  Qt-Bibliotheken fehlen im Repo, im AAR und in der ausgelieferten App. `readelf`
+  zeigt sie als harte `DT_NEEDED`-Abhängigkeit — ein Shared-Qt-Build, ohne die
+  Dateien nicht zu laden.
+  **Entschieden am 2026-08-20: wird nicht verfolgt.** Die Bibliotheken ließen sich
+  aus einem offiziellen OsmAnd-APK übernehmen (GPLv3, gleiche Lizenz), das kostet
+  aber rund 40 MB pro ABI und bindet den Fork an eine fremde Binärquelle.
+* **Nativer C++-Rasterizer** (`libosmand.so`) ist in
+  `MapRenderRepositories.java:697` von Hand auf `null` gesetzt, mit dem Kommentar
+  „Native renderer has too many bugs". Ausprobiert: er lädt, zeichnet aber die
+  ganze Karte voll schwarzer Punkte statt Symbole — vermutlich weil
+  `copyMapPOIIcons` in `compose/common/build-common.gradle` auskommentiert ist,
+  die POI-Symbole also fehlen. Schneller war er dabei auch nicht (570–1697 ms
+  gegen 250–700 ms). Der Kommentar stimmt, es bleibt aus.
+
+Damit ist die Kartendarstellung so schnell, wie sie in diesem Aufbau sein kann.
+Was an Leistung noch zu holen ist, steht oben unter „Leistung" — Debounce,
+Aufbereitung nach dem Download, Nachladen beim Zoomen.
+
 ## Erledigt
 
 * Standalone-Build ohne Muditas Nexus (`CLAUDE.md`, Abschnitt „Grundregel").
