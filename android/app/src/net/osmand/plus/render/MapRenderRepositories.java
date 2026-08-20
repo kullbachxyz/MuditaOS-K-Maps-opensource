@@ -685,6 +685,15 @@ public class MapRenderRepositories {
 
 			renderingReq.saveState();
 			// Native renderer has too many bugs. Disabled for now.
+			//
+			// Am 2026-08-20 nachgeprueft, weil der Java-Rasterizer 250-700 ms je
+			// Kachelsatz kostet: der native laedt zwar (libosmand.so und
+			// libc++_shared.so liegen im Repo, in der ausgelieferten App fehlt
+			// letztere), zeichnet aber ueber die ganze Karte schwarze Punkte statt
+			// der Symbole — vermutlich, weil die POI-Symbole nicht mitgeliefert
+			// werden (copyMapPOIIcons ist in compose/common/build-common.gradle
+			// auskommentiert). Schneller war er dabei auch nicht. Der Kommentar
+			// oben stimmt also; er bleibt aus.
 			NativeOsmandLibrary nativeLib = null; //!prefs.SAFE_MODE.get() ? NativeOsmandLibrary.getLibrary(storage, context) : null;
 
 
