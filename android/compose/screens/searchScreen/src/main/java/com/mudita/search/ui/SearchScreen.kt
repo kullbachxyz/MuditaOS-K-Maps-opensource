@@ -24,10 +24,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +46,9 @@ import com.mudita.kompakt.commonUi.colorBlack
 import com.mudita.kompakt.commonUi.colorGray_7
 import com.mudita.kompakt.commonUi.colorWhite
 import com.mudita.kompakt.commonUi.components.KompaktIconButton
+import com.mudita.kompakt.commonUi.KompaktTheme
+import com.mudita.search.R
+import com.mudita.searchhistory.ui.dialogs.ClearHistoryDialog
 import com.mudita.kompakt.commonUi.components.button.KompaktSecondaryButton
 import com.mudita.kompakt.commonUi.components.fakeScroll.KompaktLazyFakeScroll
 import com.mudita.map.common.model.SearchItem
@@ -67,6 +73,8 @@ fun SearchScreen(
     val searchState by viewModel.searchState.collectAsState()
 
     val focusRequester = remember { FocusRequester() }
+    var showClearHistoryDialog by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
 
     LaunchedEffect(key1 = "") {
         viewModel.setSearchUiCore(searchUICore)
@@ -108,6 +116,28 @@ fun SearchScreen(
                     }
                 }
 
+                // Bei leerem Suchfeld zeigt die Liste den Verlauf — dann steht hier
+                // der Knopf, ihn zu verwerfen. Als Fussnote der Liste, wie schon
+                // "Radius erhoehen" darunter; Knopfform und Text kommen aus dem
+                // Verlaufsbildschirm, damit beide Stellen gleich aussehen.
+                if (searchState.searchText.isEmpty()) {
+                    item {
+                        KompaktSecondaryButton(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
+                            text = stringResource(id = R.string.clear_search_history).uppercase(),
+                            attributes = KompaktTheme.buttonStyle.small,
+                        ) {
+                            // Ohne das Ausblenden liegt der Dialog hinter der
+                            // Tastatur — er wird am unteren Rand ausgerichtet, und
+                            // die Tastatur steht in diesem Bildschirm immer offen.
+                            keyboard?.hide()
+                            showClearHistoryDialog = true
+                        }
+                    }
+                }
+
                 if (searchState.showSearchMore) {
                     item {
                         IncreaseSearchRadius(
@@ -131,6 +161,24 @@ fun SearchScreen(
 
         if (searchState.searchInProgress) {
             LoadingIndicator()
+        }
+    }
+
+    // Bestaetigung vor dem Loeschen — derselbe Dialog wie im Verlaufsbildschirm.
+    if (showClearHistoryDialog) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .imePadding()
+        ) {
+            ClearHistoryDialog(
+                modifier = Modifier.align(Alignment.BottomCenter),
+                onBackClicked = { showClearHistoryDialog = false },
+                onClearClicked = {
+                    viewModel.clearHistory()
+                    showClearHistoryDialog = false
+                },
+            )
         }
     }
 

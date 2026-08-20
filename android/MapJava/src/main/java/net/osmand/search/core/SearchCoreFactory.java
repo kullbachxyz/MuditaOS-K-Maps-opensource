@@ -759,6 +759,9 @@ public class SearchCoreFactory {
 		public final static String STD_POI_FILTER_PREFIX = "std_";
 		private static final int BBOX_RADIUS = 10000;
 
+		// Wird zu Beginn jeder Suche aus der eingestellten Sprache gesetzt, siehe
+		// checkPoiType.
+		private boolean matchEnglishNames = true;
 		private Map<String, PoiType> translatedNames = new LinkedHashMap<>();
 		private List<AbstractPoiType> topVisibleFilters;
 		private List<PoiCategory> categories;
@@ -863,11 +866,18 @@ public class SearchCoreFactory {
 			if (nm.matches(pf.getTranslation())) {
 				res = addIfMatch(nm, pf.getTranslation(), pf, res);
 			}
-			if (nm.matches(pf.getEnTranslation())) {
-				res = addIfMatch(nm, pf.getEnTranslation(), pf, res);
-			}
-			if (nm.matches(pf.getKeyName())) {
-				res = addIfMatch(nm, pf.getKeyName().replace('_', ' '), pf, res);
+			// Der englische Name und der rohe OSM-Schluessel werden nur mitgesucht,
+			// wenn die Oberflaeche auch englisch ist. Sonst liefert "Tank" in einer
+			// deutschen Oberflaeche neben "Tankstelle" auch "Historischer Panzer" —
+			// poi_historic_tank heisst englisch "Historic tank", und der Abgleich lief
+			// bisher unabhaengig von der Sprache ueber alle drei Felder.
+			if (matchEnglishNames) {
+				if (nm.matches(pf.getEnTranslation())) {
+					res = addIfMatch(nm, pf.getEnTranslation(), pf, res);
+				}
+				if (nm.matches(pf.getKeyName())) {
+					res = addIfMatch(nm, pf.getKeyName().replace('_', ' '), pf, res);
+				}
 			}
 
 			if (nm.matches(pf.getSynonyms())) {
@@ -945,6 +955,9 @@ public class SearchCoreFactory {
 		public boolean search(SearchPhrase phrase, SearchResultMatcher resultMatcher) throws IOException {
 			boolean showTopFiltersOnly = !phrase.isUnknownSearchWordPresent();
 			NameStringMatcher nm = phrase.getFirstUnknownNameStringMatcher();
+
+			String lang = phrase.getSettings().getLang();
+			matchEnglishNames = lang == null || lang.isEmpty() || lang.startsWith("en");
 
 			initPoiTypes();
 			if (showTopFiltersOnly) {

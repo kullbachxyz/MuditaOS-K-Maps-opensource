@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dieses Modul lag unuebersetzt vor — der Verlaufsbildschirm ist im
+     Auslieferungsstand nicht erreichbar ("TODO Restore once search history feature
+     will be re-designed", MapActivity). Der Fork zeigt seinen Bestaetigungsdialog
+     aber in der Suche, also braucht er Deutsch. -->
+<resources>
+    <string name="search_history_title">Suchverlauf</string>
+    <string name="clear_all">ALLE LÖSCHEN</string>
+    <string name="empty_history_title">Frühere Orte wiederfinden…</string>
+    <string name="empty_history_text">Hier stehen alle Orte, nach denen du gesucht oder die du auf der Karte angesehen hast.</string>
+    <string name="clear_history_dialog_title">Verlauf löschen</string>
+    <string name="clear_history_dialog_text">Deine gespeicherten Orte und Karten bleiben erhalten.</string>
+    <string name="back_history_btn">Zurück</string>
+    <string name="clear_history">Verlauf löschen</string>
+</resources>

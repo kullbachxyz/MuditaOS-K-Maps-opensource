@@ -421,6 +421,12 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    /** Den ganzen Suchverlauf verwerfen. Die Liste laedt danach von selbst neu. */
+    fun clearHistory() = viewModelScope.launch {
+        historyRepository.clearHistory()
+        getHistory()
+    }
+
     private fun addHistoryItem(item: SearchItemData) {
         item.searchTime = System.currentTimeMillis()
         viewModelScope.launch {

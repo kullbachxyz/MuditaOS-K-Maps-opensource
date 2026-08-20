@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Die uebrigen Zeichenketten dieses Moduls liegen unuebersetzt in values/;
+         hier steht nur, was der Fork hinzugefuegt hat. -->
+    <string name="clear_search_history">Verlauf löschen</string>
+</resources>
